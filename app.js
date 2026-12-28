@@ -3,6 +3,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const bar=document.querySelector('nav.bar');
 const bg=document.querySelector('.burger'),lk=document.querySelector('.links');
 function setMenu(open){
+  bar.classList.toggle('menu-open',open);
+  document.body.classList.toggle('menu-active',open);
   lk.classList.toggle('open',open);
   bg.setAttribute('aria-expanded',String(open));
 }

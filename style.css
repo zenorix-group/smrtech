@@ -207,12 +207,17 @@ footer li{margin-bottom:10px}footer a:hover{color:var(--acc)}
  .items{grid-template-columns:1fr}.banner{aspect-ratio:16/9}
  .burger{display:block}
  nav.bar.s{backdrop-filter:none;background:var(--ink)}
- nav.bar:has(.open){background:var(--ink);transition:none}
- .links{display:none;position:absolute;top:100%;left:0;right:0;height:calc(100vh - 100%);height:calc(100dvh - 100%);background:var(--ink);flex-direction:column;justify-content:safe center;gap:clamp(10px,3vh,26px);padding:20px;overflow-y:auto;overscroll-behavior:contain}
- .links.open{display:flex}
+ /* The logo and toggle keep their own row while the links scroll below. */
+ nav.bar.menu-open{height:100vh;height:100dvh;background:var(--ink);transition:none;padding-bottom:0}
+ nav.bar.menu-open .wrap{display:grid;grid-template-columns:1fr auto;grid-template-rows:44px minmax(0,1fr);height:100%}
+ .menu-open .logo{justify-self:start}
+ .links{display:none}
+ .links.open{display:flex;grid-column:1/-1;align-self:stretch;flex-direction:column;gap:clamp(10px,3vh,26px);padding:20px 0;overflow-y:auto;overscroll-behavior:contain}
+ .links.open a:first-child{margin-top:auto}
+ .links.open a:last-child{margin-bottom:auto}
  .links a{flex:none}
  .links a:not(.btn){font-family:var(--display);font-size:clamp(1.5rem,5vh,2rem);line-height:1.2;font-weight:700}
- body:has(.links.open){overflow:hidden}
+ body.menu-active{overflow:hidden}
 }
 @media(max-width:600px){
  body{font-size:16px}.wrap{padding:0 20px}
