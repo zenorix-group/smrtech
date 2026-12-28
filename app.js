@@ -14,18 +14,15 @@ lk.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 matchMedia('(max-width:1000px)').addEventListener('change',()=>setMenu(false));
 
-// Keep every Explore link reachable when the cards are taller than the viewport.
+// Tall cards scroll until their bottom edge is visible before they stick.
 const stack=document.querySelector('.service-panels');
 if(stack){
-  const panels=[...stack.querySelectorAll('.panel')];
-  function fitPanels(){
-    stack.classList.toggle('no-stack',panels.some((panel,i)=>
-      panel.offsetHeight+92+i*18+16>innerHeight));
-  }
-  const sizes=new ResizeObserver(fitPanels);
-  panels.forEach(panel=>sizes.observe(panel));
-  addEventListener('resize',fitPanels);
-  fitPanels();
+  const sizes=new ResizeObserver(entries=>{
+    for(const {target} of entries){
+      target.style.setProperty('--card-height',target.offsetHeight+'px');
+    }
+  });
+  stack.querySelectorAll('.panel').forEach(panel=>sizes.observe(panel));
 }
 
 // entrance on scroll
