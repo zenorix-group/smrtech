@@ -67,21 +67,60 @@ f&&f.addEventListener('submit',e=>{
   location.href='mailto:sales@smrtechsa.com?subject='+encodeURIComponent('Enquiry: '+d.get('request'))+'&body='+encodeURIComponent(body);
 });
 
-/* mobile: page scroll moves the photo rows sideways */
-document.querySelectorAll('#about .vcards,.shots').forEach(function(row){
+/* mobile: the section holds still while page scroll moves its photos from first to last */
+(function(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var small=matchMedia('(max-width:600px)');
+  var small=matchMedia('(max-width:600px)'),list=[];
+  [['about','.vcards'],['elv','.shots']].forEach(function(c){
+    var sec=document.getElementById(c[0]),row=sec&&sec.querySelector(c[1]);
+    if(!row)return;
+    var track=document.createElement('div');
+    sec.parentNode.insertBefore(track,sec);track.appendChild(sec);
+    list.push({id:c[0],sec:sec,row:row,track:track,top:0,dist:0});
+  });
+  /* layout position, ignoring the rise-in animation */
+  function pageTop(el){var y=0;for(;el;el=el.offsetParent)y+=el.offsetTop;return y}
   function move(){
     if(!small.matches)return;
-    var start=innerHeight*.75,end=40;
-    var p=(start-row.getBoundingClientRect().top)/(start-end);
-    row.scrollLeft=Math.min(1,Math.max(0,p))*(row.scrollWidth-row.clientWidth);
+    list.forEach(function(o){
+      var done=o.top-o.track.getBoundingClientRect().top;
+      /* short pause on the first and last photo */
+      var p=Math.min(1,Math.max(0,(done-100)/(o.dist-200)));
+      o.row.scrollLeft=p*(o.row.scrollWidth-o.row.clientWidth);
+    });
   }
+  function size(){
+    var h=innerHeight;
+    list.forEach(function(o){
+      if(!small.matches){o.sec.style.position=o.sec.style.top=o.track.style.height='';return}
+      var secTop=pageTop(o.sec),inRow=pageTop(o.row)-secTop;
+      /* ELV: heading sits under the menu bar. About: photos sit at the bottom, text above */
+      var head=o.id==='elv'&&o.sec.querySelector('.cat-h');
+      o.top=head?84-(pageTop(head)-secTop):h-o.row.offsetHeight-24-inRow;
+      o.dist=(o.row.scrollWidth-o.row.clientWidth)*1.2+200;
+      o.sec.style.position='sticky';o.sec.style.top=o.top+'px';
+      o.track.style.height=o.sec.offsetHeight+o.dist+'px';
+    });
+    move();
+  }
+  var width=innerWidth;
   addEventListener('scroll',move,{passive:true});
-  addEventListener('resize',move);
-  addEventListener('load',move);
-  move();
-});
+  /* phones resize when the address bar hides, so only react to width changes */
+  addEventListener('resize',function(){if(innerWidth!==width){width=innerWidth;size()}});
+  addEventListener('load',size);
+  if(window.ResizeObserver){var ro=new ResizeObserver(size);list.forEach(function(o){ro.observe(o.sec)})}
+  size();
+  /* menu and jump links go to the start of a held section, not its end */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href*="#"]');
+    if(!a||!small.matches||a.pathname!==location.pathname)return;
+    list.forEach(function(o){
+      if(a.hash!=='#'+o.id)return;
+      e.preventDefault();
+      scrollTo({top:scrollY+o.track.getBoundingClientRect().top-68,behavior:'smooth'});
+    });
+  });
+})();
 
 /* mobile: show all brands / clients */
 [['brands','brands'],['clients','clients']].forEach(function(s){
